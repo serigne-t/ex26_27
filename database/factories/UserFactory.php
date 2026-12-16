@@ -6,11 +6,12 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use App\Models\Role;
 
 /**
  * @extends Factory<User>
  */
-class UserFactory extends Factory
+class UserFactory extends Factory// este factory crea usuaris amb dades aleatories per a proves i desenvolupament, crea 100 usuaris amb rol visitant
 {
     /**
      * The current password being used by the factory.
@@ -24,22 +25,18 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
-        return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
-        ];
-    }
+        $firstName = fake()->firstName();
+        $lastName = fake()->lastName();
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return [
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'dni' => fake()->unique()->regexify('[0-9]{8}[A-Z]'),
+            'email' => Str::slug($firstName, '') . '.' . Str::slug($lastName, '') . '.' . fake()->numberBetween(1, 1000) . '@abc.com',// slug permite que no haya espacios ni caracteres especiales en el email
+            'phone' => fake()->unique()->regexify('[0-9]{9}'),
+            'password' => static::$password ??=Hash::make('12345678'), 
+            'remember_token' => Str::random(100),
+            'role_id' => Role::where('name', 'visitant')->value('id'),
+        ];
     }
 }
