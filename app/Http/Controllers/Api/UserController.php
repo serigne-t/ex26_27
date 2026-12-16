@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Http\Resources\UserResource;
+use App\Http\Requests\UserRequest;
 
 class UserController extends Controller
 {
@@ -52,16 +53,24 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, User $user)
     {
-        //
+        $user->update([
+            'first_name' => $request->name,
+            'last_name' => $request->lastname,
+            'dni' => $request->dni,
+            'phone' => $request->phone,
+        ]);
+        return (new UserResource($user))->additional(['meta' => 'Usuari actualitzat correctament']);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(User $user)
     {
-        //
+        $user->delete();
+        $user->tokens()->delete(); // Elimina els tokens associats a l'usuari
+        return response()->json(['meta' => 'Usuari eliminat correctament']);
     }
 }

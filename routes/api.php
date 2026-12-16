@@ -18,6 +18,6 @@ Route::post('/login', [AuthenticatedSessionController::class, 'store']);
 // Protegida pel middleware 'auth:sanctum'
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy']);
-    Route::apiResource('user', UserController::class)->only(['index', 'show']); //solo index y show por ahora
+    Route::apiResource('user', UserController::class)->except(['store']); //solo index y show por ahora
 });
 
