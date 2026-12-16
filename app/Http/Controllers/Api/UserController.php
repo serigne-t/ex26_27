@@ -14,10 +14,15 @@ class UserController extends Controller
      */
     public function index()
     {
-        // Obtenim tots els usuaris amb les seves relacions 'role' carregades (sense resources)
-        $users = User::with(["role"])->get(); 
+        // sin resource
+        //$users = User::with(["role"])->get(); 
+        //return response()->json($users);
 
-        return response()->json($users);
+        //------------
+
+        // con resource
+        $users = User::with(["role"])->get(); 
+        return UserResource::collection($users)->additional(['meta' => 'Usuaris mostrats correctament']);
     }
 
     /**
@@ -33,10 +38,15 @@ class UserController extends Controller
      */
     public function show(User $user)
     {
-        // Obtenim l'usuari amb les seves relacions 'role' carregades (sense resources)
-        $user->load(['role', 'categories', 'categories.pivot']); // Carreguem les relacions 'role' i 'categories' amb la relació pivot
+        // sin resource
+        //$user->load(['role', 'categories', 'categories.pivot']); // Carreguem les relacions 'role' i 'categories' amb la relació pivot
+        //return response()->json($user);
 
-        return response()->json($user);
+        //---------------
+
+        // con resource
+        $user->load(['role', 'categories', 'categories.pivot']); // Carreguem les relacions 'role' i 'categories' amb la relació pivot
+        return (new UserResource($user))->additional(['meta' => 'Usuari mostrat correctament']);
     }
 
     /**
